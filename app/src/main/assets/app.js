@@ -71,7 +71,10 @@ function slot(c) {
       if (v) dl.append(el("dt", "", k), el("dd", "", v));
     if (dl.children.length) card.append(dl);
   } else {
-    card.append(el("div", "slotInfo", c.lastOk ? `Letzte Prüfung ${ago(c.lastOk)} (${fmt(c.lastOk)})` : "Noch nicht geprüft"));
+    const next = state && state.nextAlarm > Date.now() ? new Date(state.nextAlarm) : null;
+    card.append(el("div", "slotInfo", c.lastOk ? `Letzte Prüfung ${ago(c.lastOk)} (${fmt(c.lastOk)})`
+      : next ? "Erste Prüfung um etwa " + next.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) + " Uhr"
+      : "Noch nicht geprüft"));
     if (c.error) card.append(el("div", "slotInfo err", "Letzter Versuch fehlgeschlagen: " + c.error));
   }
   const btns = el("div", "slotBtns");
@@ -99,29 +102,43 @@ function render(s) {
   $("addCard").hidden = s.calls.length >= s.max;
   $("checkNow").disabled = !s.calls.some(c => c.state === "watching");
   $("runInfo").textContent = s.lastRun ? `Hintergrundprüfung stündlich · letzter Lauf ${ago(s.lastRun)}` : "Hintergrundprüfung stündlich";
+  const crash = [s.crash, s.jobError ? "Hintergrundprüfung konnte nicht geplant werden: " + s.jobError : ""].filter(Boolean).join("\n\n");
+  $("crashBox").hidden = !crash;
+  $("crashText").textContent = crash;
+  const freed = s.calls.filter(c => c.state === "free").map(c => c.call);
+  $("alarmBox").hidden = !s.alarmActive;
+  $("alarmText").textContent = "Alarm" + (freed.length ? ": " + freed.join(", ") + " freigegeben!" : " (Test)");
+  const watching = s.calls.some(c => c.state === "watching");
   const warn = [];
-  if (!s.notifications) warn.push("Benachrichtigungen sind ausgeschaltet. Ohne sie gibt es keine Meldung bei Freigabe (der Alarmton läuft trotzdem).");
-  if (!s.batteryFree) warn.push("Die Akku-Optimierung ist für Call Alarm aktiv. Android kann die stündliche Prüfung im Ruhezustand verschieben.");
+  if (s.setupDone && !s.notifications) warn.push("Benachrichtigungen sind ausgeschaltet. Bei Freigabe gibt es dann nur den Alarmton, aber keine Nachricht.");
+  if (watching && s.lastRun && Date.now() - s.lastRun > 150 * 60000)
+    warn.push(`Die letzte Hintergrundprüfung war ${ago(s.lastRun)}. Die Prüfung läuft gerade nicht zuverlässig.`);
   $("warn").hidden = !warn.length;
-  $("warn").textContent = warn.join(" ") + (warn.length ? " Siehe Einstellungen > Hintergrund." : "");
-  $("viewerBtn").textContent = s.viewerInstalled ? "QRZ Viewer öffnen" : "QRZ Viewer laden";
+  if (warn.length) {
+    const b = el("button", "", "Einrichtung öffnen");
+    b.onclick = openSetup;
+    $("warn").replaceChildren(warn.join(" ") + " ", b);
+  }
+  $("stNotif").textContent = s.notifications ? "Status: erlaubt ✓" : "Status: ausgeschaltet";
+  $("stNotifBtn").hidden = s.notifications;
   $("bgNotif").textContent = s.notifications ? "Benachrichtigungen: erlaubt ✓" : "Benachrichtigungen: ausgeschaltet";
   $("sNotif").hidden = s.notifications;
-  $("bgBattery").textContent = s.batteryFree ? "Akku-Optimierung: ausgeschaltet ✓" : "Akku-Optimierung: aktiv";
-  $("sBattery").hidden = s.batteryFree;
+  $("bgNext").textContent = s.nextAlarm ? `Nächste Prüfung: ca. ${fmt(s.nextAlarm)}` + (s.exactAlarms ? "" : " (ungefährer Alarm, Android kann ihn verschieben)") : "";
+  $("viewerBtn").hidden = !s.viewerInstalled;
   $("bgRun").textContent = s.lastRun ? `Letzter Lauf: ${fmt(s.lastRun)}` : "Noch kein Lauf.";
 }
 async function load() {
   try { render(await api("api/state")); } catch (e) { status(e.message, true); }
 }
 
+$("alarmStop").onclick = () => act("api/stopalarm", {});
+$("crashClear").onclick = () => act("api/clearcrash", {});
 $("addForm").onsubmit = async e => {
   e.preventDefault();
   const call = $("newCall").value;
   if (!call.trim()) return;
   $("addBtn").disabled = true;
-  status("Rufzeichen wird geprüft …");
-  try { render(await api("api/add", {call})); $("newCall").value = ""; status(""); } catch (err) { status(err.message, true); }
+  try { render(await api("api/add", {call})); $("newCall").value = ""; status("Eingetragen. Die erste Prüfung läuft in ca. 2 Minuten (Funktionstest)."); } catch (err) { status(err.message, true); }
   finally { $("addBtn").disabled = false; }
 };
 $("checkNow").onclick = async () => {
@@ -170,8 +187,15 @@ $("settingsForm").onsubmit = async e => {
 $("sPick").onclick = () => api("api/picksound", {}).catch(e => msg(e.message, true));
 $("sTest").onclick = async () => { try { await saveSettings(); await api("api/testalarm", {}); msg("Testalarm läuft …"); } catch (e) { msg(e.message, true); } };
 $("sStop").onclick = () => api("api/stopalarm", {}).then(() => msg("")).catch(e => msg(e.message, true));
+$("sSetup").onclick = () => { $("settings").close(); openSetup(); };
 $("sNotif").onclick = () => api("api/notifperm", {}).catch(e => msg(e.message, true));
-$("sBattery").onclick = () => api("api/battery", {}).catch(e => msg(e.message, true));
+$("sAppSettings").onclick = () => api("api/appsettings", {}).catch(e => msg(e.message, true));
+
+/* ---------- Einrichtung ---------- */
+function openSetup() { if (!$("setup").open) $("setup").showModal(); }
+$("stNotifBtn").onclick = () => api("api/notifperm", {}).catch(e => status(e.message, true));
+$("stAppBtn").onclick = () => api("api/appsettings", {}).catch(e => status(e.message, true));
+$("stDone").onclick = async () => { $("setup").close(); try { render(await api("api/setupdone", {})); } catch (e) { status(e.message, true); } };
 
 /* ---------- Updates: laden und installieren ---------- */
 function showUpdate(r) {
@@ -180,7 +204,7 @@ function showUpdate(r) {
   if (!r.newer) return;
   let b;
   if (r.hasApk) {
-    b = el("button", "primary", "Update laden und installieren");
+    b = el("button", "primary", "Update herunterladen");
     b.onclick = () => openConfirm("self", `Version ${r.latest} ist verfügbar (installiert: ${r.current}).`);
   } else {
     b = el("a", "", "Zur Download-Seite");
@@ -202,8 +226,8 @@ $("sUpdCheck").onclick = async () => {
 };
 function openConfirm(target, text) {
   confirmTarget = target;
-  $("cTitle").textContent = target === "viewer" ? "QRZ Viewer laden" : "Update installieren";
-  $("cText").textContent = text + " Die App lädt die APK jetzt herunter und startet danach die Installation. Android fragt dort noch einmal nach.";
+  $("cTitle").textContent = target === "viewer" ? "QRZ Viewer laden" : "Update herunterladen";
+  $("cText").textContent = text + " Die App startet den Download der APK. Wenn er fertig ist, tippst du in der Benachrichtigung (oder im Ordner Downloads) auf die Datei und bestätigst die Installation.";
   $("cProgress").hidden = true;
   $("cMsg").textContent = "";
   $("cYes").disabled = false;
@@ -214,10 +238,10 @@ $("cYes").onclick = async () => {
   $("cYes").disabled = true;
   $("cProgress").hidden = false;
   $("cProgress").removeAttribute("value");
-  $("cMsg").textContent = "Download läuft …";
+  $("cMsg").textContent = "Download wird gestartet …";
   try {
     await api("api/update/install", {target: confirmTarget});
-    $("cMsg").textContent = "Heruntergeladen. Bitte die Installation bestätigen.";
+    $("cMsg").textContent = "Download gestartet. Tippe nach dem Download in der Benachrichtigung auf die Datei, um zu installieren.";
     $("cProgress").value = 100;
   } catch (e) {
     $("cMsg").textContent = e.message;
@@ -226,21 +250,19 @@ $("cYes").onclick = async () => {
 };
 function progress(ev) {
   const p = ev.total > 0 ? Math.round(ev.done * 100 / ev.total) : null;
-  const bar = ev.target === "viewer" && !$("confirm").open ? $("viewerProgress") : $("cProgress");
+  const bar = $("cProgress");
   bar.hidden = false;
   if (p === null) bar.removeAttribute("value"); else bar.value = p;
   if ($("confirm").open) $("cMsg").textContent = p === null ? "Download läuft …" : `Download ${p} %`;
 }
 
 /* ---------- QRZ Viewer ---------- */
-$("viewerBtn").onclick = async () => {
-  if (state && state.viewerInstalled) { api("api/viewer/open", {}).catch(e => status(e.message, true)); return; }
-  openConfirm("viewer", "QRZ Viewer von DM2HEY (neueste Version von GitHub).");
-};
+$("viewerBtn").onclick = () => api("api/viewer/open", {}).catch(e => status(e.message, true));
 
 /* ---------- Start ---------- */
 (async () => {
   await load();
+  if (state && !state.setupDone) openSetup();
   setInterval(() => { if (state) render(state); }, 30000); // Zeitangaben auffrischen
   if (state && state.updateOnStart) api("api/update").then(showUpdate).catch(() => {});
 })();

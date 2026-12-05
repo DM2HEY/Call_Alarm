@@ -8,6 +8,7 @@ import org.json.*;
 /** Speichert die überwachten Rufzeichen (bis zu 6) und die Einstellungen. */
 public final class Store {
     public static final int MAX = 6;
+    /** Wartezeit bis zur ersten Prüfung eines neuen Rufzeichens (Funktionstest). */
     private static final String CALL = "D[A-R]\\d{1,4}[A-Z]{1,7}";
 
     public interface Mod { void apply(JSONObject o) throws JSONException; }

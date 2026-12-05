@@ -2,7 +2,7 @@
 
 ![Call Alarm](banner/call-alarm-banner.png)
 
-Version 0.1 · Entwickler / developer: **DM2HEY**
+Version 0.2.7 · Entwickler / developer: **DM2HEY**
 
 **Download:** [Releases](https://github.com/DM2HEY/Call_Alarm/releases)
 
@@ -17,20 +17,20 @@ Bis zu **6 Rufzeichen** (DA bis DR, z. B. DL*ABC) werden
 * Leeres Suchergebnis: Es steht nur der Zeitpunkt da („Letzte Prüfung vor … h“).
 * Rufzeichen **freigegeben**: **Alarmton** (Nebelhorn) und **Benachrichtigung**. Die Anzeige wechselt auf
   „Freigegeben am …“, die Überwachung dieses Rufzeichens endet (Knopf „Erneut überwachen“).
-* **Eigene Töne** in den Einstellungen: Nebelhorn, Schiffshorn, Sirene, Alarmton des Geräts oder eine eigene Audiodatei.
+* **Eigene Töne** in den Einstellungen: Nebelhorn, Schiffshorn, Sirene, CW (das Rufzeichen in Morsezeichen, mittleres Tempo), Alarmton des Geräts oder eine eigene Audiodatei.
 * **Designs** wie im QRZ Viewer: Wie Android, Hell, Dunkel, Neon O, Konsole (Star Trek NG), Gamer.
-* **Update in der App:** Ist eine neue Version auf GitHub veröffentlicht, lädt die App die APK nach Bestätigung selbst
-  herunter und startet die Installation.
-* **QRZ Viewer:** Verlinkung zum Schwesterprogramm, das sich direkt aus der App laden lässt.
+* **Update in der App:** Ist eine neue Version auf GitHub veröffentlicht, lädt die App die APK nach Bestätigung herunter;
+  die Installation startest du danach selbst per Tipp auf die Datei (die App braucht dafür keine Installations-Berechtigung).
+* **QRZ Viewer:** Verlinkung zum Schwesterprogramm auf GitHub; ist es installiert, lässt es sich aus der App öffnen.
 
 Voraussetzung: Android 8.0 oder neuer.
 
-**Hinweise zur Hintergrundprüfung:** Android kann stündliche Prüfungen im Ruhezustand verschieben. Unter
-*Einstellungen > Hintergrund* lassen sich Benachrichtigungen erlauben und die Akku-Optimierung ausschalten.
+**Hintergrundprüfung:** Ein stündlicher Weckalarm startet einen kurzen Vordergrunddienst, der die Rufzeichen prüft; ein Job dient als Reserve.
+Beim ersten Start erklärt eine Einrichtung, wofür die Benachrichtigungen gebraucht werden. Ein neu eingetragenes Rufzeichen wird bei der nächsten stündlichen Prüfung zum ersten Mal geprüft. Der Hauptbildschirm warnt, wenn die letzte Prüfung zu lange her ist.
 Der Alarmton läuft über die Alarmlautstärke des Geräts.
 
 **Bauen:** Ordner in Android Studio öffnen (Gradle 9.5.1, Android-Plugin 8.13.2, Angebote zum Upgrade nicht annehmen),
-dann *Build > Build APK(s)*. Ergebnis: `app/build/outputs/apk/debug/CallAlarm-0.1-debug.apk`.
+dann *Build > Build APK(s)*. Ergebnis: `app/build/outputs/apk/debug/CallAlarm-0.2.7-debug.apk`.
 Ohne Android Studio baut GitHub Actions die APK (Reiter *Actions*, Artefakt `CallAlarm-apk`).
 
 **Neue Version veröffentlichen:** Versionsnummer in `app/build.gradle` (`versionName`, `versionCode`, `archivesName`) und in

@@ -8,7 +8,7 @@ import java.util.regex.*;
 
 /** Programmlogik ohne Android-Abhängigkeiten: Bundesnetzagentur-Abfrage und Updateprüfung (aus QRZ Viewer übernommen). */
 public final class Core {
-    public static final String VERSION = "0.1";
+    public static final String VERSION = "0.2.7";
     /** GitHub-Repository für die Updateprüfung ("name/projekt"). */
     public static final String DEFAULT_REPO = "DM2HEY/Call_Alarm";
     public static final String VIEWER_REPO = "DM2HEY/QRZ_Viewer";

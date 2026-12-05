@@ -18,7 +18,16 @@
 
 <main>
   <div id="update" class="note" role="status" hidden></div>
+  <div id="alarmBox" class="note error" role="alert" hidden>
+    <b id="alarmText">Alarm: Rufzeichen freigegeben!</b>
+    <button id="alarmStop" class="primary">Ton stoppen</button>
+  </div>
   <div id="warn" class="note" role="status" hidden></div>
+  <div id="crashBox" class="note" hidden>
+    <b>Call Alarm ist zuletzt abgestürzt.</b> Bitte diese Meldung an DM2HEY schicken:
+    <pre id="crashText" style="white-space:pre-wrap;font-size:11px;user-select:text"></pre>
+    <button id="crashClear">Meldung löschen</button>
+  </div>
   <div id="status" role="status" hidden></div>
 
   <div id="toolbar">
@@ -42,10 +51,9 @@
     <b>QRZ Viewer</b>
     <p class="hint">Rufzeichen-Abfrage bei QRZ.com mit Karte und Bio, Anbindung ans Logbuch per UDP, Wildcard-Suche.</p>
     <div class="buttons">
-      <button id="viewerBtn" class="primary">QRZ Viewer laden</button>
-      <a id="viewerLink" href="https://github.com/DM2HEY/QRZ_Viewer/releases/latest" class="mini">GitHub-Seite</a>
+      <button id="viewerBtn" class="primary" hidden>QRZ Viewer öffnen</button>
+      <a id="viewerLink" href="https://github.com/DM2HEY/QRZ_Viewer/releases/latest" class="btnlink">QRZ Viewer auf GitHub laden</a>
     </div>
-    <progress id="viewerProgress" max="100" hidden></progress>
   </div>
 </main>
 
@@ -64,7 +72,7 @@
       <fieldset>
         <legend>Alarmton</legend>
         <label>Ton
-          <select id="sSound"><option value="nebelhorn">Nebelhorn</option><option value="schiffshorn">Schiffshorn</option><option value="sirene">Sirene</option><option value="alarm">Alarmton des Geräts</option><option value="custom" id="sCustomOpt">Eigene Datei</option></select>
+          <select id="sSound"><option value="nebelhorn">Nebelhorn</option><option value="schiffshorn">Schiffshorn</option><option value="sirene">Sirene</option><option value="cw">CW (Rufzeichen in Morsezeichen)</option><option value="alarm">Alarmton des Geräts</option><option value="custom" id="sCustomOpt">Eigene Datei</option></select>
         </label>
         <label>Wiederholungen
           <select id="sRepeats"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option></select>
@@ -83,13 +91,16 @@
     <div class="tab" data-panel="background" hidden>
       <fieldset>
         <legend>Hintergrundprüfung</legend>
-        <p class="hint">Die App prüft einmal pro Stunde. Im Ruhezustand kann Android die Prüfung verschieben.
-        Für zuverlässige Prüfungen Benachrichtigungen erlauben und die Akku-Optimierung für Call Alarm ausschalten.</p>
+        <p class="hint">Die App prüft einmal pro Stunde mit einem Weckalarm. Damit Android sie auch im Ruhezustand nicht ausbremst,
+        sollten Benachrichtigungen erlaubt sein.</p>
         <p id="bgNotif"></p>
         <div class="buttons"><button type="button" id="sNotif">Benachrichtigungen erlauben</button></div>
-        <p id="bgBattery"></p>
-        <div class="buttons"><button type="button" id="sBattery">Akku-Optimierung ausschalten</button></div>
         <p id="bgRun" class="hint"></p>
+        <p id="bgNext" class="hint"></p>
+        <div class="buttons">
+          <button type="button" id="sSetup">Einrichtung öffnen</button>
+          <button type="button" id="sAppSettings">App-Einstellungen</button>
+        </div>
       </fieldset>
     </div>
     <div class="tab" data-panel="update" hidden>
@@ -114,6 +125,24 @@
   </form>
 </dialog>
 
+<dialog id="setup">
+  <h2>Einrichtung</h2>
+  <p>Call Alarm prüft einmal pro Stunde im Hintergrund. Wird ein Rufzeichen freigegeben, spielt die App den Alarmton ab und versucht, sich zu öffnen. Android erlaubt das aus dem Hintergrund nicht immer, der Alarmton läuft aber in jedem Fall. Ein laufender Alarm lässt sich in der App mit „Ton stoppen“ beenden. Dafür braucht die App eine Freigabe.</p>
+  <fieldset>
+    <legend>1. Benachrichtigungen</legend>
+    <p class="hint">Sobald dein Rufzeichen freigegeben ist, zeigt die App eine Nachricht mit Datum und Uhrzeit. Ohne diese Erlaubnis gibt es nur den Alarmton, aber keine Nachricht, die du später nachlesen kannst.</p>
+    <p id="stNotif"></p>
+    <div class="buttons"><button type="button" id="stNotifBtn">Benachrichtigungen erlauben</button></div>
+  </fieldset>
+  <fieldset>
+    <legend>2. Hintergrundbetrieb</legend>
+    <p class="hint">Manche Marken (z. B. Xiaomi, Huawei, Oppo, Samsung) beenden Hintergrund-Apps zusätzlich. Wenn die Prüfung bei dir nicht zuverlässig läuft, öffne die App-Einstellungen von Call Alarm und erlaube dort den „Autostart“ bzw. die Hintergrundaktivität. Eine Übersicht je Hersteller gibt es auf <a href="https://dontkillmyapp.com">dontkillmyapp.com</a>.</p>
+    <div class="buttons"><button type="button" id="stAppBtn">App-Einstellungen öffnen</button></div>
+  </fieldset>
+  <p class="hint">Ob alles läuft, siehst du später auf dem Hauptbildschirm: Dort steht, wann die letzte Hintergrundprüfung lief.</p>
+  <div class="buttons"><span></span><button type="button" id="stDone" class="primary">Fertig</button></div>
+</dialog>
+
 <dialog id="confirm">
   <h2 id="cTitle"></h2>
   <p id="cText"></p>
@@ -122,7 +151,7 @@
   <div class="buttons">
     <span></span>
     <button type="button" id="cNo">Abbrechen</button>
-    <button type="button" id="cYes" class="primary">Herunterladen und installieren</button>
+    <button type="button" id="cYes" class="primary">Herunterladen</button>
   </div>
 </dialog>
 <script src="app.js"></script>

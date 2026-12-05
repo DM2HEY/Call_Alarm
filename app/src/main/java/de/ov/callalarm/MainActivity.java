@@ -28,6 +28,16 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        final Context app = getApplicationContext();
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                StringWriter w = new StringWriter();
+                e.printStackTrace(new PrintWriter(w));
+                Store.prefs(app).edit().putString("crash", new Date() + " (Version " + Core.VERSION + ")\n" + w).commit();
+            } catch (Throwable ignored) { }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
         current = this;
         prefs = Store.prefs(this);
         web = new WebView(this);
@@ -48,7 +58,7 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(START);
-        CheckJob.schedule(this);
+        Scheduler.ensure(this);
     }
 
     /** Links verlassen die App und öffnen sich im Browser. */
@@ -92,6 +102,7 @@ public class MainActivity extends Activity {
     }
 
     private void publish(JSONObject o) { js("window.__event && __event(" + o + ")"); }
+    static void notifyChanged() { MainActivity a = current; if (a != null) a.refresh(); }
     private void refresh() { js("window.__event && __event({\"type\":\"state\"})"); }
 
     static void info(String text, boolean error) {
@@ -130,14 +141,12 @@ public class MainActivity extends Activity {
             case "/api/add": {
                 String call = Store.normalize(in.optString("call"));
                 Store.add(this, call);
-                Checker.run(this, call); // erste Prüfung sofort
                 return state();
             }
             case "/api/remove": Store.remove(this, in.optString("call")); return state();
             case "/api/rearm": {
                 String call = in.optString("call");
                 Store.rearm(this, call);
-                Checker.run(this, call);
                 return state();
             }
             case "/api/check": {
@@ -148,21 +157,25 @@ public class MainActivity extends Activity {
             case "/api/testalarm":
                 pool.execute(() -> Alarm.play(this));
                 return state();
+            case "/api/notifperm": runOnUiThread(this::askNotifications); return state();
             case "/api/stopalarm": Alarm.stop(); return state();
+            case "/api/setupdone": prefs.edit().putBoolean("setupDone", true).commit(); return state();
+            case "/api/appsettings":
+                runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
+                return state();
+            case "/api/clearcrash": prefs.edit().remove("crash").commit(); return state();
             case "/api/picksound":
                 runOnUiThread(() -> {
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
                     try { startActivityForResult(i, REQ_SOUND); } catch (ActivityNotFoundException e) { info("Keine Dateiauswahl gefunden.", true); }
                 });
                 return state();
-            case "/api/notifperm": runOnUiThread(this::askNotifications); return state();
-            case "/api/battery": runOnUiThread(this::askBattery); return state();
             case "/api/update": {
                 Core.Update up = Core.checkUpdate(updateRepo(), Core.VERSION);
                 return new JSONObject().put("current", Core.VERSION).put("latest", up.latest).put("newer", up.newer)
                     .put("url", up.url).put("hasApk", up.apkUrl != null).put("size", up.apkSize);
             }
-            case "/api/update/install": return installUpdate("viewer".equals(in.optString("target")));
+            case "/api/update/install": return installUpdate(false);
             case "/api/viewer/open": {
                 Intent i = getPackageManager().getLaunchIntentForPackage(VIEWER_PACKAGE);
                 if (i == null) throw new Fail(404, "QRZ Viewer ist nicht installiert.");
@@ -180,14 +193,18 @@ public class MainActivity extends Activity {
 
     private JSONObject state() throws Exception {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         boolean viewer = getPackageManager().getLaunchIntentForPackage(VIEWER_PACKAGE) != null;
         return new JSONObject()
             .put("version", Core.VERSION).put("max", Store.MAX)
             .put("calls", Store.calls(this))
             .put("lastRun", prefs.getLong("lastRun", 0))
+            .put("crash", prefs.getString("crash", ""))
+            .put("nextAlarm", prefs.getLong("nextAlarm", 0))
+            .put("exactAlarms", prefs.getBoolean("exactAlarms", false))
+            .put("setupDone", prefs.getBoolean("setupDone", false))
+            .put("jobError", prefs.getString("jobError", ""))
+            .put("alarmActive", Alarm.isPlaying())
             .put("notifications", nm.areNotificationsEnabled())
-            .put("batteryFree", pm.isIgnoringBatteryOptimizations(getPackageName()))
             .put("viewerInstalled", viewer)
             .put("theme", prefs.getString("theme", "system"))
             .put("sound", prefs.getString("sound", "nebelhorn"))
@@ -201,7 +218,7 @@ public class MainActivity extends Activity {
         String theme = in.optString("theme", "system");
         if (!Arrays.asList("system", "light", "dark", "neono", "startrek", "gamer").contains(theme)) theme = "system";
         String sound = in.optString("sound", "nebelhorn");
-        if (!Arrays.asList("nebelhorn", "schiffshorn", "sirene", "alarm", "custom").contains(sound)) sound = "nebelhorn";
+        if (!Arrays.asList("nebelhorn", "schiffshorn", "sirene", "cw", "alarm", "custom").contains(sound)) sound = "nebelhorn";
         if ("custom".equals(sound) && !Alarm.customFile(this).exists()) sound = "nebelhorn";
         int repeats = in.optInt("repeats", 3);
         if (repeats != 1 && repeats != 3 && repeats != 5) repeats = 3;
@@ -219,14 +236,6 @@ public class MainActivity extends Activity {
             return;
         }
         startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
-    }
-
-    private void askBattery() {
-        try {
-            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
-        } catch (Exception e) {
-            try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignored) { }
-        }
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
@@ -271,26 +280,24 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ---------- Update und QRZ Viewer: herunterladen und installieren ----------
-    private JSONObject installUpdate(boolean viewer) throws Exception {
-        String target = viewer ? "viewer" : "self";
-        Core.Update up = Core.checkUpdate(viewer ? Core.VIEWER_REPO : updateRepo(), viewer ? "0" : Core.VERSION);
+    // ---------- Update: herunterladen (die Installation startet der Nutzer selbst) ----------
+    private JSONObject installUpdate(boolean unused) throws Exception {
+        Core.Update up = Core.checkUpdate(updateRepo(), Core.VERSION);
         if (up.apkUrl == null) throw new Fail(404, "Die Veröffentlichung " + up.latest + " enthält keine APK-Datei.");
-        if (!viewer && !up.newer) throw new Fail(409, "Du nutzt bereits die aktuelle Version (" + Core.VERSION + ").");
-        File dir = new File(getCacheDir(), "updates");
-        dir.mkdirs();
-        File[] old = dir.listFiles();
-        if (old != null) for (File f : old) f.delete();
-        String name = up.apkName != null && up.apkName.matches("[A-Za-z0-9._-]{1,100}") ? up.apkName : "update.apk";
-        File apk = new File(dir, name);
-        final int[] last = {-1};
-        Core.download(up.apkUrl, apk, up.apkSize, (done, total) -> {
-            int pct = total > 0 ? (int) (done * 100 / total) : -1;
-            if (pct == last[0]) return;
-            last[0] = pct;
-            try { publish(new JSONObject().put("type", "progress").put("target", target).put("done", done).put("total", total)); } catch (JSONException ignored) { }
-        });
-        Installer.install(this, apk);
-        return new JSONObject().put("started", true).put("version", up.latest);
+        if (!up.newer) throw new Fail(409, "Du nutzt bereits die aktuelle Version (" + Core.VERSION + ").");
+        String name = up.apkName != null && up.apkName.matches("[A-Za-z0-9._-]{1,100}") ? up.apkName : "CallAlarm-update.apk";
+        android.app.DownloadManager.Request rq = new android.app.DownloadManager.Request(Uri.parse(up.apkUrl));
+        rq.setTitle(name);
+        rq.setMimeType("application/vnd.android.package-archive");
+        rq.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            rq.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, name);
+        } else {
+            rq.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_DOWNLOADS, name);
+        }
+        android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        if (dm == null) throw new Fail(500, "Der Download-Dienst ist nicht verfügbar.");
+        dm.enqueue(rq);
+        return new JSONObject().put("started", true).put("version", up.latest).put("file", name);
     }
 }

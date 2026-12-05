@@ -9,6 +9,12 @@ import org.json.JSONObject;
 public final class Checker {
     private Checker() { }
 
+    /** Geplante Prüfung (Alarm oder Ersatz-Job): überspringt, wenn gerade erst geprüft wurde. */
+    public static synchronized int runScheduled(Context ctx) {
+        if (System.currentTimeMillis() - Store.prefs(ctx).getLong("lastRun", 0) < 20 * 60 * 1000L) return 0;
+        return run(ctx, null);
+    }
+
     /**
      * Prüft alle überwachten Rufzeichen (oder nur "only"). Ein leeres Ergebnis bedeutet: noch nicht freigegeben,
      * dann wird nur der Zeitpunkt gespeichert. Gibt die Zahl neu freigegebener Rufzeichen zurück.
@@ -39,7 +45,11 @@ public final class Checker {
         if (only == null) Store.prefs(ctx).edit().putLong("lastRun", System.currentTimeMillis()).apply();
         long at = System.currentTimeMillis();
         for (String call : found) Alarm.notifyFound(ctx, call, at);
-        if (!found.isEmpty()) Alarm.play(ctx);
+        MainActivity.notifyChanged();
+        if (!found.isEmpty()) {
+            Alarm.bringToFront(ctx);
+            Alarm.play(ctx, found);
+        }
         return found.size();
     }
 }
