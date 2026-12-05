@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" id="themeColor" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Alarm</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="callalarm.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.svg" alt=""><div>Call Alarm<small title="Entwickler">DM2HEY</small></div></div>
+  <span style="flex:1"></span>
+  <button id="openSettings" title="Einstellungen">⚙ Einstellungen</button>
+</header>
+
+<main>
+  <div id="update" class="note" role="status" hidden></div>
+  <div id="warn" class="note" role="status" hidden></div>
+  <div id="status" role="status" hidden></div>
+
+  <div id="toolbar">
+    <button class="primary" id="checkNow">Jetzt prüfen</button>
+    <span id="runInfo"></span>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="card" id="addCard">
+    <h3>Rufzeichen eintragen <small id="addCount"></small></h3>
+    <form id="addForm" autocomplete="off">
+      <input id="newCall" placeholder="Gewünschtes Rufzeichen" maxlength="12" spellcheck="false" aria-label="Rufzeichen">
+      <button class="primary" id="addBtn">Hinzufügen</button>
+    </form>
+    <p class="hint">Bis zu 6 Rufzeichen. Die App prüft sie einmal pro Stunde im Hintergrund im Verzeichnis der Bundesnetzagentur und meldet sich mit Alarmton und Benachrichtigung, sobald eines freigegeben ist.</p>
+  </div>
+
+  <div class="card" id="viewerCard">
+    <h3>Auch von DM2HEY</h3>
+    <b>QRZ Viewer</b>
+    <p class="hint">Rufzeichen-Abfrage bei QRZ.com mit Karte und Bio, Anbindung ans Logbuch per UDP, Wildcard-Suche.</p>
+    <div class="buttons">
+      <button id="viewerBtn" class="primary">QRZ Viewer laden</button>
+      <a id="viewerLink" href="https://github.com/DM2HEY/QRZ_Viewer/releases/latest" class="mini">GitHub-Seite</a>
+    </div>
+    <progress id="viewerProgress" max="100" hidden></progress>
+  </div>
+</main>
+
+<dialog id="settings">
+  <form id="settingsForm" autocomplete="off">
+    <h2>Einstellungen</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="general" class="active">Allgemein</button>
+      <button type="button" role="tab" data-tab="background">Hintergrund</button>
+      <button type="button" role="tab" data-tab="update">Update</button>
+    </div>
+    <div class="tab" data-panel="general">
+      <label>Darstellung
+        <select id="sTheme"><option value="system">Wie Android</option><option value="light">Hell</option><option value="dark">Dunkel</option><option value="neono">Neon O</option><option value="startrek">Konsole (Star Trek NG)</option><option value="gamer">Gamer</option></select>
+      </label>
+      <fieldset>
+        <legend>Alarmton</legend>
+        <label>Ton
+          <select id="sSound"><option value="nebelhorn">Nebelhorn</option><option value="schiffshorn">Schiffshorn</option><option value="sirene">Sirene</option><option value="alarm">Alarmton des Geräts</option><option value="custom" id="sCustomOpt">Eigene Datei</option></select>
+        </label>
+        <label>Wiederholungen
+          <select id="sRepeats"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option></select>
+        </label>
+        <div class="buttons">
+          <button type="button" id="sPick">Eigene Tondatei wählen …</button>
+          <span id="sCustomName" class="hint"></span>
+        </div>
+        <div class="buttons" style="margin-top:8px">
+          <button type="button" id="sTest">Ton testen</button>
+          <button type="button" id="sStop">Ton stoppen</button>
+        </div>
+        <p class="hint">Der Ton läuft über die Alarmlautstärke des Geräts (auch bei stummem Klingelton). Unterstützt werden gängige Audiodateien (MP3, OGG, WAV, M4A) bis 8 MB.</p>
+      </fieldset>
+    </div>
+    <div class="tab" data-panel="background" hidden>
+      <fieldset>
+        <legend>Hintergrundprüfung</legend>
+        <p class="hint">Die App prüft einmal pro Stunde. Im Ruhezustand kann Android die Prüfung verschieben.
+        Für zuverlässige Prüfungen Benachrichtigungen erlauben und die Akku-Optimierung für Call Alarm ausschalten.</p>
+        <p id="bgNotif"></p>
+        <div class="buttons"><button type="button" id="sNotif">Benachrichtigungen erlauben</button></div>
+        <p id="bgBattery"></p>
+        <div class="buttons"><button type="button" id="sBattery">Akku-Optimierung ausschalten</button></div>
+        <p id="bgRun" class="hint"></p>
+      </fieldset>
+    </div>
+    <div class="tab" data-panel="update" hidden>
+      <fieldset>
+        <legend>Updates</legend>
+        <label>GitHub-Repository (name/projekt)<input id="sRepo" maxlength="200" spellcheck="false" placeholder="DM2HEY/Call_Alarm"></label>
+        <label class="check"><input type="checkbox" id="sUpdStart"> Beim Start nach neuer Version suchen</label>
+        <div class="historyRow">
+          <button type="button" id="sUpdCheck">Speichern und nach Updates suchen</button>
+          <span id="sVersion" class="hint"></span>
+        </div>
+        <p class="hint">Ist eine neue Version verfügbar, lädt die App die APK nach deiner Bestätigung selbst herunter und startet die Installation.</p>
+      </fieldset>
+    </div>
+    <div id="sMsg" role="status"></div>
+    <div class="buttons">
+      <span></span>
+      <button type="button" id="sClose">Schließen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+    <p class="hint dev">Call Alarm · Entwickler: DM2HEY</p>
+  </form>
+</dialog>
+
+<dialog id="confirm">
+  <h2 id="cTitle"></h2>
+  <p id="cText"></p>
+  <progress id="cProgress" max="100" hidden></progress>
+  <p id="cMsg" class="hint" role="status"></p>
+  <div class="buttons">
+    <span></span>
+    <button type="button" id="cNo">Abbrechen</button>
+    <button type="button" id="cYes" class="primary">Herunterladen und installieren</button>
+  </div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

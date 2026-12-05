@@ -1,0 +1,189 @@
+:root{--bg:#eef1f5;--card:#fff;--text:#18202b;--muted:#5d6978;--line:#d8dee6;--accent:#1d5fa8;--warn:#fff4d6;--err:#fde3e3;--ok:#e0f3e3;color-scheme:light}
+:root[data-theme=dark]{--bg:#12161c;--card:#1b212a;--text:#e7ecf2;--muted:#98a4b3;--line:#303845;--accent:#4c97e6;--warn:#473a14;--err:#4d2023;--ok:#1d3f28;color-scheme:dark}
+:root[data-theme=dark] #bio,:root[data-theme=dark] #tiles{filter:brightness(.8)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:wait}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:#c0392b}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:8px;align-items:center;font-weight:600;white-space:nowrap}
+.brand img{width:26px;height:26px}
+#search{display:flex;gap:8px;flex:1;max-width:520px;margin:0 auto}
+#call{flex:1;min-width:0;text-transform:uppercase;font-size:17px;font-weight:600;letter-spacing:.04em}
+#call::placeholder{text-transform:none;font-weight:400;letter-spacing:0;font-size:14px}
+#bar{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 18px 0;align-items:center;color:var(--muted)}
+.udp{display:flex;gap:6px;align-items:center;color:var(--text);cursor:pointer;white-space:nowrap}
+#udpState{font-size:12.5px}
+#udpState.error{color:#d9534f}
+#udpState.on::before{content:"●";color:#2e9e4f;margin-right:5px}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+nav button{padding:2px 10px;font-size:12px}
+main{max-width:1240px;margin:0 auto;padding:16px 18px 40px}
+#empty{text-align:center;color:var(--muted);margin-top:14vh}
+#status,.note{padding:10px 14px;border-radius:8px;margin-bottom:12px;background:var(--warn)}
+#status.error{background:var(--err)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.hero{display:flex;gap:20px;align-items:flex-start}
+#photoBtn{padding:0;border:0;background:none;flex:0 0 auto;cursor:zoom-in}
+#photo{display:block;max-width:340px;max-height:260px;border-radius:8px}
+.who{min-width:0}
+h1{margin:0;font-size:38px;line-height:1.1;letter-spacing:.03em;color:var(--accent)}
+#rName{font-size:20px;font-weight:600}
+address{font-style:normal;white-space:pre-line;margin:8px 0;user-select:text}
+.chips,#links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 11px;font-size:13px}
+#links a{border:1px solid var(--line);border-radius:6px;padding:5px 11px;text-decoration:none}
+.columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:860px){.columns{grid-template-columns:1fr}.hero{flex-wrap:wrap}}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere;user-select:text}
+#geo{margin-top:10px}
+#map{position:relative;height:340px;overflow:hidden;border-radius:8px;background:#aad3df;cursor:grab;touch-action:none;user-select:none}
+#map.drag{cursor:grabbing}
+#tiles img{position:absolute;width:256px;height:256px;pointer-events:none}
+#marker{position:absolute;width:22px;height:22px;margin:-27px 0 0 -11px;background:#d92c2c;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 6px #0008}
+.zoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:3px}
+.zoom button{width:30px;height:30px;padding:0;background:#fff;color:#222;border-color:#999;font-size:17px}
+.attr{position:absolute;right:0;bottom:0;background:#ffffffd9;color:#333;font-size:11px;padding:1px 6px}
+.attr a{color:#1d5fa8}
+#bio{width:100%;height:70vh;min-height:360px;border:1px solid var(--line);border-radius:6px;background:#fff;resize:vertical}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:20px}
+dialog::backdrop{background:#000a}
+#settings{width:min(660px,94vw)}
+#settings h2{margin:0 0 14px}
+#settings label{display:block;margin-bottom:11px}
+#settings label input:not([type=checkbox]),#settings select{display:block;width:100%;margin-top:3px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 11px;padding:8px 12px 0}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.hint{color:var(--muted);font-size:12.5px}
+#sMsg:not(:empty){padding:8px 12px;border-radius:6px;margin-bottom:12px;background:var(--ok)}
+#sMsg.error:not(:empty){background:var(--err)}
+.buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.buttons span{flex:1;text-align:center}
+#lightbox{max-width:96vw;max-height:96vh}
+#lbImg{display:block;max-width:90vw;max-height:80vh;margin:0 auto 12px}
+#bioCard p{color:var(--muted);margin:0}
+a.bn{text-decoration:none;color:var(--text);font-weight:600}
+a.bn:hover{border-color:var(--accent);text-decoration:underline}
+a.bn b{margin-left:5px}
+a.bn.ok{border-color:#2e9e4f}
+a.bn.ok b{color:#2e9e4f}
+a.bn.fail{border-color:#d93a3a}
+a.bn.fail b{color:#d93a3a}
+a.bn b{display:inline-block}
+.brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.08em;line-height:1.1;color:var(--muted)}
+.brand>div{line-height:1.25}
+#soloName{font-size:20px;font-weight:600}
+#soloNote{margin:10px 0 0}
+#soloData{margin-top:12px}
+.historyRow{display:flex;gap:12px;align-items:center;margin-bottom:11px}
+.dev{text-align:right;margin:12px 0 0}
+
+#openFind{display:flex;align-items:center;padding:7px 10px}
+#openFind svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#find{width:min(520px,94vw)}
+#find h2{margin:0 0 14px}
+#find label{display:block;margin-bottom:11px}
+#fText{display:block;width:100%;margin-top:3px}
+.row.even{grid-template-columns:1fr 1fr}
+fieldset button{margin-bottom:11px}
+#udpInfo{font-size:12.5px}
+#udpInfo.error{color:#d9534f}
+#sMsg{position:sticky;bottom:0;z-index:1}
+#update{margin-bottom:12px}
+
+/* Wildcard-Suche */
+#wildTable{width:100%;border-collapse:collapse;margin:8px 0}
+#wildTable th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+#wildTable td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+#wildTable td:nth-child(5),#wildTable td:nth-child(6),#wildTable th:nth-child(5),#wildTable th:nth-child(6){text-align:center;white-space:nowrap}
+.wcall{font-weight:700;letter-spacing:.03em;padding:2px 10px}
+.mk{font-weight:700;color:var(--muted)}
+.mk.ok{color:#2e9e4f}
+.mk.fail{color:#d93a3a}
+@media (max-width:640px){#wildTable th:nth-child(3),#wildTable td:nth-child(3),#wildTable th:nth-child(4),#wildTable td:nth-child(4){display:none}}
+
+/* ---- Design: Neon O (dunkel mit orangen Akzenten) ---- */
+:root[data-theme=neono]{--bg:#0b0b0d;--card:#151317;--text:#ece8e3;--muted:#a39a90;--line:#3a2b1d;--accent:#ff8a1f;--warn:#3a2a10;--err:#4a1a1a;--ok:#1b3a22;color-scheme:dark}
+:root[data-theme=neono] #bio,:root[data-theme=neono] #tiles{filter:brightness(.8) sepia(.15)}
+:root[data-theme=neono] .card,:root[data-theme=neono] header,:root[data-theme=neono] dialog{box-shadow:0 0 0 1px #ff8a1f22,0 0 14px #ff8a1f14}
+:root[data-theme=neono] header{border-bottom-color:#ff8a1f66;box-shadow:0 2px 16px #ff8a1f26}
+:root[data-theme=neono] h1{text-shadow:0 0 12px #ff8a1f88}
+:root[data-theme=neono] button.primary{color:#1a0e00;font-weight:600;box-shadow:0 0 10px #ff8a1f66}
+:root[data-theme=neono] button:hover,:root[data-theme=neono] input:focus,:root[data-theme=neono] select:focus{border-color:#ff8a1f;box-shadow:0 0 8px #ff8a1f77;outline:none}
+:root[data-theme=neono] .chip{border-color:#ff8a1f55}
+:root[data-theme=neono] .brand{text-shadow:0 0 8px #ff8a1f77}
+
+/* ---- Design: Konsole (Star-Trek-NG-Stil, abgerundete Bedienfelder) ---- */
+:root[data-theme=startrek]{--bg:#000;--card:#05050a;--text:#ffd9a8;--muted:#cc99cc;--line:#664433;--accent:#ff9900;--warn:#4a2f00;--err:#5a1d1d;--ok:#1d3b2a;color-scheme:dark}
+:root[data-theme=startrek] body{font-family:"Helvetica Neue","Arial Narrow",Arial,sans-serif;letter-spacing:.02em}
+:root[data-theme=startrek] #bio,:root[data-theme=startrek] #tiles{filter:brightness(.8) hue-rotate(-10deg)}
+:root[data-theme=startrek] header{background:#000;border-bottom:0;border-radius:0 0 0 0;padding-bottom:16px;background-image:linear-gradient(90deg,#ff9900 0 30%,#cc99cc 30% 55%,#9999ff 55% 80%,#cc6666 80% 100%);background-size:100% 8px;background-repeat:no-repeat;background-position:0 100%}
+:root[data-theme=startrek] .brand{color:#ff9900;text-transform:uppercase;letter-spacing:.12em}
+:root[data-theme=startrek] .brand img{border-radius:50%}
+:root[data-theme=startrek] button,:root[data-theme=startrek] .chip,:root[data-theme=startrek] #links a{border-radius:99px;border:0;background:#cc99cc;color:#000;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding-left:16px;padding-right:16px}
+:root[data-theme=startrek] button.primary{background:#ff9900}
+:root[data-theme=startrek] button:hover{background:#ffcc99;border:0}
+:root[data-theme=startrek] button.danger{color:#600}
+:root[data-theme=startrek] nav button{background:#9999ff}
+:root[data-theme=startrek] .zoom button{background:#ff9900;color:#000}
+:root[data-theme=startrek] input,:root[data-theme=startrek] select{background:#000;border:2px solid #9999ff;border-radius:99px;color:#ffd9a8;padding-left:14px}
+:root[data-theme=startrek] .card{background:#05050a;border:0;border-left:16px solid #cc99cc;border-radius:28px 6px 6px 28px;border-top:3px solid #ff9900}
+:root[data-theme=startrek] .mapcard{border-left-color:#9999ff}
+:root[data-theme=startrek] #wild{border-left-color:#ff9900}
+:root[data-theme=startrek] h1{color:#ff9900;text-transform:uppercase}
+:root[data-theme=startrek] h3{color:#cc99cc;letter-spacing:.14em}
+:root[data-theme=startrek] dt{color:#cc99cc;text-transform:uppercase;font-size:12.5px}
+:root[data-theme=startrek] a{color:#99ccff}
+:root[data-theme=startrek] dialog{border:0;border-left:22px solid #ff9900;border-radius:36px 8px 8px 36px;background:#05050a}
+:root[data-theme=startrek] fieldset{border:2px solid #9999ff;border-radius:18px}
+:root[data-theme=startrek] .chip.bn,:root[data-theme=startrek] a.bn{color:#000}
+:root[data-theme=startrek] a.bn.ok{background:#66cc99}
+:root[data-theme=startrek] a.bn.fail{background:#ff6666}
+:root[data-theme=startrek] a.bn b{color:#000}
+:root[data-theme=startrek] .mk.ok{color:#66cc99}
+:root[data-theme=startrek] .mk.fail{color:#ff6666}
+:root[data-theme=startrek] #wildTable th{color:#ff9900}
+
+/* ---- Design: Gamer (Sonnenuntergang in Neonfarben) ---- */
+:root[data-theme=gamer]{--bg:#150a26;--card:#231040;--text:#fbeaff;--muted:#c7a6e6;--line:#5a2a86;--accent:#ff3d9a;--warn:#4a2a55;--err:#5a1a3a;--ok:#13484a;color-scheme:dark}
+:root[data-theme=gamer] body{background:linear-gradient(180deg,#150a26 0,#2a0f45 55%,#6a1b6b 85%,#ff6a3d44 100%) fixed;font-family:"Segoe UI",system-ui,sans-serif}
+:root[data-theme=gamer] #bio,:root[data-theme=gamer] #tiles{filter:brightness(.85) saturate(1.3) hue-rotate(-12deg)}
+:root[data-theme=gamer] header{background:linear-gradient(90deg,#ff3d9a,#ff8a3d 55%,#ffd23d);color:#2a0a3a;border-bottom:0;box-shadow:0 4px 22px #ff3d9a88}
+:root[data-theme=gamer] .brand{font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#2a0a3a}
+:root[data-theme=gamer] .brand small{color:#4a1a5a}
+:root[data-theme=gamer] header button{background:#2a0a3a;border-color:#2a0a3a;color:#fff}
+:root[data-theme=gamer] header input{background:#fff;color:#2a0a3a;border-color:#2a0a3a}
+:root[data-theme=gamer] button.primary{background:linear-gradient(90deg,#00e5ff,#7a5cff);border-color:#00e5ff;color:#07121f;font-weight:800;text-transform:uppercase}
+:root[data-theme=gamer] header button.primary{color:#07121f;border-color:#2a0a3a}
+:root[data-theme=gamer] button:hover{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff88}
+:root[data-theme=gamer] .card{background:#231040ee;border:1px solid #ff3d9a88;border-radius:14px;box-shadow:0 0 18px #ff3d9a33,inset 0 0 0 1px #00e5ff22}
+:root[data-theme=gamer] h1{font-style:italic;font-weight:900;text-transform:uppercase;background:linear-gradient(90deg,#ffd23d,#ff3d9a 60%,#b45cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #ff3d9a99)}
+:root[data-theme=gamer] h3{color:#00e5ff;font-weight:800;letter-spacing:.14em}
+:root[data-theme=gamer] a{color:#4de8ff}
+:root[data-theme=gamer] .chip{border-color:#00e5ff88;background:#150a26}
+:root[data-theme=gamer] input,:root[data-theme=gamer] select{background:#150a26;border-color:#7a3ab8}
+:root[data-theme=gamer] input:focus,:root[data-theme=gamer] select:focus{outline:none;border-color:#00e5ff;box-shadow:0 0 8px #00e5ff88}
+:root[data-theme=gamer] #wildTable th{color:#00e5ff}
+:root[data-theme=gamer] .mk.ok{color:#3dffb0}
+:root[data-theme=gamer] a.bn.ok b{color:#3dffb0}
+
+/* Reiter in den Einstellungen */
+.tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:none;padding:8px 16px;font-weight:600;color:var(--muted)}
+.tabs button.active{color:var(--text);border-bottom-color:var(--accent)}
+.tabs button:hover{border-color:transparent;border-bottom-color:var(--accent)}
+:root[data-theme=startrek] .tabs{border-bottom:3px solid #ff9900}
+:root[data-theme=startrek] .tabs button{background:#9999ff;color:#000;border-radius:99px 99px 0 0}
+:root[data-theme=startrek] .tabs button.active{background:#ff9900}
+:root[data-theme=gamer] .tabs button.active{color:#00e5ff}

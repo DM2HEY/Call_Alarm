@@ -1,0 +1,19 @@
+.slot{display:flex;flex-direction:column;gap:6px}
+.slotHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slot h1{font-size:30px}
+.slot.free{border-color:#2e9e4f}
+.slotInfo{color:var(--muted)}
+.slotInfo.ok{color:var(--text);font-weight:600}
+.slotInfo.err{color:#d9534f}
+.slotBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#addForm{display:flex;gap:8px}
+#newCall{flex:1;min-width:0;text-transform:uppercase;font-size:17px;font-weight:600;letter-spacing:.04em}
+#newCall::placeholder{text-transform:none;font-weight:400;letter-spacing:0;font-size:14px}
+#toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+#toolbar span{color:var(--muted);font-size:12.5px;flex:1}
+progress{width:100%;margin-top:8px}
+#confirm{width:min(480px,94vw)}
+#confirm h2{margin:0 0 10px}
+.note .buttons{margin-top:8px}
+#viewerCard p{margin:4px 0 10px}
+.mini{font-size:12.5px}
